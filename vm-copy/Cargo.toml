@@ -1,0 +1,72 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/joan-ast",
+  "crates/joan-abi",
+  "crates/joan-canonical",
+  "crates/joan-check",
+  "crates/joan-bytecode",
+  "crates/joan-compiler",
+  "crates/joan-conformance",
+  "crates/joan-identity",
+  "crates/joan-patch",
+  "crates/joan-package",
+  "crates/joan-runtime",
+  "crates/joan-guardian",
+  "crates/joan-instruction",
+  "crates/joan-lattice",
+  "crates/joan-host",
+  "crates/joan-native",
+  "crates/joan-executor",
+  "crates/joan-case",
+  "crates/joan-evidence",
+  "crates/joan-dispute",
+  "crates/joan-mock-ledger",
+  "crates/joan-sim",
+  "crates/joan-node",
+  "crates/joan-mt-verify",
+  "crates/joan-syntax",
+  "crates/joan-trust",
+  "crates/joan-tool-forge",
+]
+
+[workspace.package]
+version = "0.1.0-alpha.1"
+edition = "2024"
+rust-version = "1.94.1"
+license = "Apache-2.0"
+authors = ["Joan Alberto Barrios Cruz"]
+repository = "https://github.com/Yoanybx/joan"
+homepage = "https://github.com/Yoanybx/joan"
+readme = "README.md"
+publish = false
+
+[workspace.dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
+sha2 = "=0.11.0"
+sha3 = "=0.10.9"
+ml-dsa = "=0.1.2"
+slh-dsa = "=0.1.0"
+thiserror = "=2.0.20"
+proptest = "=1.11.0"
+tempfile = "=3.27.0"
+jsonschema = { version = "=0.49.9", default-features = false }
+rustix = { version = "=1.1.4", features = ["fs", "process"] }
+cranelift-codegen = "=0.134.3"
+cranelift-frontend = "=0.134.3"
+cranelift-jit = "=0.134.3"
+cranelift-module = "=0.134.3"
+cranelift-native = "=0.134.3"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+missing_errors_doc = "allow"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"

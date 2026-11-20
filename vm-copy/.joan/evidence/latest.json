@@ -1,0 +1,190 @@
+{
+  "schema": "joan.evidence-index.v2",
+  "version": "0.1.0-alpha.1",
+  "status": "local-verification-passed-with-receipts",
+  "generated_at": "2026-08-16T18:51:56.323Z",
+  "source": {
+    "tree_digest": {
+      "algorithm": "sha256",
+      "profile": "joan-source-tree-v2",
+      "value": "a9e473838e7e1bfb42d423e860200542a2004d2f2e9c233fd34359fd7bf52ed4"
+    },
+    "file_count": 349,
+    "excludes": [
+      ".git",
+      "target",
+      ".joan/evidence",
+      "**/.DS_Store",
+      "**/._*"
+    ]
+  },
+  "inventory": {
+    "workspace_crates": 26,
+    "json_schemas": 79,
+    "rust_tests": 233
+  },
+  "conformance": {
+    "jce1": {
+      "status": "passed-local-cross-implementation",
+      "total": 27,
+      "passed": 27,
+      "suite_digest": {
+        "algorithm": "sha256",
+        "profile": "joan-hash-v1",
+        "domain": "joan.conformance-vector.v1",
+        "value": "49dd5a047dcf936ac445ad820a761c0a994a02ff08fcc458743ff5a81ca27975"
+      },
+      "specification": {
+        "path": "spec/canonical-profile-jce1.md",
+        "file_sha256": "5302a9c9870cf8e5607b1361971baf3cc1346d2b6ecdd0c76c5a175db02485cb",
+        "declared_sha256": "5302a9c9870cf8e5607b1361971baf3cc1346d2b6ecdd0c76c5a175db02485cb",
+        "binding": "matched"
+      },
+      "implementations": [
+        "rust-joan-canonical",
+        "node-independent-reference"
+      ]
+    },
+    "jdr1": {
+      "status": "current-source-test-bound",
+      "cases": 10000,
+      "seed": 144,
+      "test_path": "crates/joan-sim/tests/corpus.rs",
+      "test_file_sha256": "7a51a7fb62bf1f6691f1192bd87793a3d70e43db2debd5fd71d8edd319e63cd5"
+    }
+  },
+  "supply_chain": {
+    "cargo_audit": {
+      "advisory_database_commit": "69f93e1d081d8b6fbee010e48f0b5e0d13661415",
+      "dependency_count": 200,
+      "status": "passed",
+      "tool_version": "cargo-audit 0.22.2",
+      "vulnerabilities_found": 0
+    },
+    "cargo_deny": {
+      "checks": [
+        "advisories",
+        "bans",
+        "licenses",
+        "sources"
+      ],
+      "status": "passed",
+      "tool_version": "cargo-deny 0.20.2"
+    }
+  },
+  "verification": {
+    "runner": {
+      "path": "tools/verification-runner.mjs",
+      "file_sha256": "49a49221d4551b212d463c253c55a6930dd1ccc16bbb9fdb8a9d40f3947e2635"
+    },
+    "gate_config": {
+      "path": "tools/verification-gates.v1.json",
+      "file_sha256": "ff64028ba119e005dcea72caa53da27bfde77194ba0595501b0f5c62728faf95"
+    },
+    "required_gate_ids": [
+      "format",
+      "clippy",
+      "tests",
+      "doc-tests",
+      "release-build",
+      "jce1",
+      "c-digest-smoke",
+      "payment-cost-vector",
+      "tool-forge",
+      "cargo-deny",
+      "cargo-audit"
+    ],
+    "runs": [
+      {
+        "ordinal": 1,
+        "run_id": "1146f5f6-5255-4b76-8b8f-204c61f40d54",
+        "path": ".joan/evidence/runs/run-1.json",
+        "file_sha256": "640b5e4933e18db29cbb01706dfc679423ad6581e75166d34c1000f7a3cb397f",
+        "status": "passed",
+        "started_at": "2026-08-16T18:03:03.177Z",
+        "completed_at": "2026-08-16T18:19:47.559Z",
+        "source_digest": "a9e473838e7e1bfb42d423e860200542a2004d2f2e9c233fd34359fd7bf52ed4",
+        "gate_count": 11
+      },
+      {
+        "ordinal": 2,
+        "run_id": "9ffcb265-ae14-4d55-a11d-3666848fbfc5",
+        "path": ".joan/evidence/runs/run-2.json",
+        "file_sha256": "0de665e1b6590d218681633b25576c85b40e77e84e0b8b717552c28541b61276",
+        "status": "passed",
+        "started_at": "2026-08-16T18:22:38.044Z",
+        "completed_at": "2026-08-16T18:32:54.904Z",
+        "source_digest": "a9e473838e7e1bfb42d423e860200542a2004d2f2e9c233fd34359fd7bf52ed4",
+        "gate_count": 11
+      },
+      {
+        "ordinal": 3,
+        "run_id": "3bf81b11-85e8-458f-8056-60a36fbbd92c",
+        "path": ".joan/evidence/runs/run-3.json",
+        "file_sha256": "eff8e2e4a006cfc01ae307b064cae83e45af03ac009753d6b7b55b51a88b7322",
+        "status": "passed",
+        "started_at": "2026-08-16T18:34:58.768Z",
+        "completed_at": "2026-08-16T18:45:31.586Z",
+        "source_digest": "a9e473838e7e1bfb42d423e860200542a2004d2f2e9c233fd34359fd7bf52ed4",
+        "gate_count": 11
+      }
+    ],
+    "repeatability": {
+      "required_runs": 3,
+      "completed_runs": 3,
+      "unique_run_ids": 3,
+      "same_source": true,
+      "same_observations": true
+    }
+  },
+  "benchmark": {
+    "path": "benchmarks/results/2026-08-11-mac15-4-jce1-digest.json",
+    "file_sha256": "91ed8a63d7c067362ae562775ddb0d29a2a9dca830fec55aeb70e7f236bcebd7",
+    "status": "equivalent-output",
+    "faster_observed": "c-system-crypto",
+    "language_superiority_claim": false,
+    "agent_scorecard": {
+      "path": "benchmarks/results/2026-08-12-mac15-4-agent-scorecard.json",
+      "file_sha256": "7433cc4d9457a74d0013964de6cdcd8bd5bdccd546f1de4d799dc624fb395a69",
+      "status": "baseline-only-not-qualified",
+      "workload_count": 2,
+      "joan_safety_cases_protected": 4,
+      "joan_safety_cases_total": 4,
+      "broad_language_superiority_claim": false,
+      "universal_language_superiority_claim": false
+    },
+    "native_backend": {
+      "path": "benchmarks/results/2026-08-13-mac15-4-native-backend.json",
+      "file_sha256": "0c748529f4de206085a229fa74825cb6c6e95ec8d69a081b30a604c1f7c6e211",
+      "status": "local-benchmark-not-qualified",
+      "mode": "recorded",
+      "measured_source_tree_sha256": "43ec6abe2b8396f18f3fe57b91aa34fcf6a4bd54234d6407c217c7f813d5fc61",
+      "workload_count": 5,
+      "samples_per_workload": 101,
+      "rss_samples_per_implementation": 11,
+      "iterations_per_sample": 1000000,
+      "oracle_verified_cases": 15,
+      "output_equivalent": true,
+      "independent_rerun": false,
+      "julia_measured": false,
+      "universal_language_superiority_claim": false
+    },
+    "payment_cost": {
+      "path": "vectors/payment-cost/report-v0.json",
+      "file_sha256": "37e816bf6fa0d3bcd785fe8bfa974d0327d84a03d5318d3162a16b8c8334c53a",
+      "status": "illustrative-local-only",
+      "selected_candidate_id": "multilateral-netting",
+      "universal_cheapest_claim": false
+    }
+  },
+  "limitations": [
+    "Three local receipts on one host and operator are not independent external attestations",
+    "Local evidence is not an official release, external audit or hostile reproduction",
+    "No public release, validated external adoption, distributed network or real payment exists; the native backend covers only the published pure subset",
+    "JDR1 synthetic results do not authorize effects; JDR2 remains unimplemented",
+    "The recorded digest benchmark does not establish language superiority",
+    "The two-workload agent scorecard is baseline-only and does not establish language superiority",
+    "The five-workload native benchmark is local and not independently rerun; it does not establish language superiority",
+    "The payment-cost vector proves local integer accounting only, not universal market superiority"
+  ]
+}

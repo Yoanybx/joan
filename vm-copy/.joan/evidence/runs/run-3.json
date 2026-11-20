@@ -1,0 +1,442 @@
+{
+  "schema": "joan.verification-run-receipt.v1",
+  "version": "0.1.0-alpha.1",
+  "run_id": "3bf81b11-85e8-458f-8056-60a36fbbd92c",
+  "status": "passed",
+  "started_at": "2026-08-16T18:34:58.768Z",
+  "completed_at": "2026-08-16T18:45:31.586Z",
+  "source": {
+    "tree_digest": {
+      "algorithm": "sha256",
+      "profile": "joan-source-tree-v2",
+      "value": "a9e473838e7e1bfb42d423e860200542a2004d2f2e9c233fd34359fd7bf52ed4"
+    },
+    "file_count": 349,
+    "excludes": [
+      ".git",
+      "target",
+      ".joan/evidence",
+      "**/.DS_Store",
+      "**/._*"
+    ]
+  },
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "os_release": "22.6.0",
+    "runner_sha256": "49a49221d4551b212d463c253c55a6930dd1ccc16bbb9fdb8a9d40f3947e2635",
+    "gate_config_sha256": "ff64028ba119e005dcea72caa53da27bfde77194ba0595501b0f5c62728faf95",
+    "tools": [
+      {
+        "id": "node",
+        "path": "/Users/gepsygainza/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "sha256": "27db838bb204ef7c21df2931f5656e4c8fb32e6e947f363a402b49714d32b5b1",
+        "version": "v24.19.0"
+      },
+      {
+        "id": "cargo",
+        "path": "/Users/gepsygainza/.cargo/bin/rustup",
+        "sha256": "aeb4105778ca1bd3c6b0e75768f581c656633cd51368fa61289b6a71696ac7e1",
+        "version": "cargo 1.94.1 (29ea6fb6a 2026-03-24)\nrelease: 1.94.1\ncommit-hash: 29ea6fb6a5db279426f4cc4e17aa385f05a0cfbc\ncommit-date: 2026-03-24\nhost: aarch64-apple-darwin\nlibgit2: 1.9.2 (sys:0.20.3 vendored)\nlibcurl: 8.1.2 (sys:0.4.83+curl-8.15.0 system ssl:(SecureTransport) LibreSSL/3.3.6)\nssl: OpenSSL 3.5.4 30 Sep 2025\nos: Mac OS 13.5.0 [64-bit]"
+      },
+      {
+        "id": "rustc",
+        "path": "/Users/gepsygainza/.cargo/bin/rustup",
+        "sha256": "aeb4105778ca1bd3c6b0e75768f581c656633cd51368fa61289b6a71696ac7e1",
+        "version": "rustc 1.94.1 (e408947bf 2026-03-25)\nbinary: rustc\ncommit-hash: e408947bfd200af42db322daf0fadfe7e26d3bd1\ncommit-date: 2026-03-25\nhost: aarch64-apple-darwin\nrelease: 1.94.1\nLLVM version: 21.1.8"
+      },
+      {
+        "id": "cargo-audit",
+        "path": "/Volumes/ParallesWin 1/JOAN/cargo-tools/bin/cargo-audit",
+        "sha256": "fac339e7a9c648a54db7265a202bebe6b4c3aa56ef843d853525c062e064aa02",
+        "version": "cargo-audit 0.22.2"
+      },
+      {
+        "id": "cargo-deny",
+        "path": "/Volumes/ParallesWin 1/JOAN/cargo-tools/bin/cargo-deny",
+        "sha256": "6604e5b955d621c21d87a20580dae1ff1afecaa9f87be1b1b2335c5ee2ef0ef0",
+        "version": "cargo-deny 0.20.2"
+      }
+    ]
+  },
+  "gates": [
+    {
+      "id": "format",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "executable_path": "/Users/gepsygainza/.cargo/bin/rustup",
+      "executable_sha256": "aeb4105778ca1bd3c6b0e75768f581c656633cd51368fa61289b6a71696ac7e1",
+      "started_at": "2026-08-16T18:34:58.774Z",
+      "completed_at": "2026-08-16T18:34:59.415Z",
+      "duration_ms": 641,
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "clippy",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--all-features",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "executable_path": "/Users/gepsygainza/.cargo/bin/rustup",
+      "executable_sha256": "aeb4105778ca1bd3c6b0e75768f581c656633cd51368fa61289b6a71696ac7e1",
+      "started_at": "2026-08-16T18:34:59.434Z",
+      "completed_at": "2026-08-16T18:35:13.090Z",
+      "duration_ms": 13656,
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 73,
+        "sha256": "e50d51cf69fa95dc3140c51bff2ed79e8876322738e2948baa02ccabbeb10832"
+      }
+    },
+    {
+      "id": "tests",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--all-features",
+        "--locked"
+      ],
+      "executable_path": "/Users/gepsygainza/.cargo/bin/rustup",
+      "executable_sha256": "aeb4105778ca1bd3c6b0e75768f581c656633cd51368fa61289b6a71696ac7e1",
+      "started_at": "2026-08-16T18:35:13.117Z",
+      "completed_at": "2026-08-16T18:41:27.890Z",
+      "duration_ms": 374775,
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "bytes": 22032,
+        "sha256": "1820cc369d671c662f50ffc568c443a5352b85da3c9583ed97697deb0b0b9131"
+      },
+      "stderr": {
+        "bytes": 7250,
+        "sha256": "c51b0ad04475ee984d8361f24b454297e1b91bf9d89aba07344e6fd3e1b39a68"
+      }
+    },
+    {
+      "id": "doc-tests",
+      "argv": [
+        "cargo",
+        "test",
+        "--doc",
+        "--workspace",
+        "--locked"
+      ],
+      "executable_path": "/Users/gepsygainza/.cargo/bin/rustup",
+      "executable_sha256": "aeb4105778ca1bd3c6b0e75768f581c656633cd51368fa61289b6a71696ac7e1",
+      "started_at": "2026-08-16T18:41:27.924Z",
+      "completed_at": "2026-08-16T18:42:42.404Z",
+      "duration_ms": 74480,
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "bytes": 2825,
+        "sha256": "86896cfc4f54e98c9add962c52830432ef6c070fd62d7373bcb1210915f339ce"
+      },
+      "stderr": {
+        "bytes": 717,
+        "sha256": "76ef4ac70475223ce4df7d374070f874ec0a5c6e75b116ad4957b1f2a9e6e775"
+      }
+    },
+    {
+      "id": "release-build",
+      "argv": [
+        "cargo",
+        "build",
+        "--workspace",
+        "--release",
+        "--locked"
+      ],
+      "executable_path": "/Users/gepsygainza/.cargo/bin/rustup",
+      "executable_sha256": "aeb4105778ca1bd3c6b0e75768f581c656633cd51368fa61289b6a71696ac7e1",
+      "started_at": "2026-08-16T18:42:42.427Z",
+      "completed_at": "2026-08-16T18:42:54.967Z",
+      "duration_ms": 12540,
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 63,
+        "sha256": "e5d1a1eed2fa3040f53fc6426c1e215afc6e5a2d1a75338d8f2f0909957a5b54"
+      }
+    },
+    {
+      "id": "jce1",
+      "argv": [
+        "./scripts/verify-jce1.sh"
+      ],
+      "executable_path": "/Users/gepsygainza/Documents/Playground/joan/scripts/verify-jce1.sh",
+      "executable_sha256": "b5798b586af75b93465da894d03da93e430d9742e160f5912743216d976a9814",
+      "started_at": "2026-08-16T18:42:54.984Z",
+      "completed_at": "2026-08-16T18:43:04.994Z",
+      "duration_ms": 10009,
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "bytes": 549,
+        "sha256": "ebdddca1621c9ccb7261d0396ca60cbe85ce0f89df687184194b5353d4f5ad57"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "c-digest-smoke",
+      "argv": [
+        "./scripts/benchmark-digest.sh",
+        "1024",
+        "1000"
+      ],
+      "executable_path": "/Users/gepsygainza/Documents/Playground/joan/scripts/benchmark-digest.sh",
+      "executable_sha256": "804f065635cfbc42dfd7d8c9ede79ff667e057cc47e529168dfcff703c76347f",
+      "started_at": "2026-08-16T18:43:04.996Z",
+      "completed_at": "2026-08-16T18:43:18.268Z",
+      "duration_ms": 13272,
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "bytes": 784,
+        "sha256": "e5f534f5be9547398cdb9d2db717c9ab8ca93f2be6497c5ff7f74a38b7d6dcd7"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "payment-cost-vector",
+      "argv": [
+        "./scripts/verify-payment-cost.sh"
+      ],
+      "executable_path": "/Users/gepsygainza/Documents/Playground/joan/scripts/verify-payment-cost.sh",
+      "executable_sha256": "1f413855abefacd9ba1d1c1af924bd8b87287a2db62951ebdf9b69ff457f7917",
+      "started_at": "2026-08-16T18:43:18.269Z",
+      "completed_at": "2026-08-16T18:43:18.942Z",
+      "duration_ms": 673,
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "bytes": 607,
+        "sha256": "24974a41e12a0716c6b93e97ca4230ff3378c656912378f7467fdf7fca9f550a"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "tool-forge",
+      "argv": [
+        "./scripts/verify-tool-forge.sh"
+      ],
+      "executable_path": "/Users/gepsygainza/Documents/Playground/joan/scripts/verify-tool-forge.sh",
+      "executable_sha256": "4fc990e191cc89b71024c28c213d3bf1830b3cc39998c33e0a960301818b93d1",
+      "started_at": "2026-08-16T18:43:18.943Z",
+      "completed_at": "2026-08-16T18:43:32.873Z",
+      "duration_ms": 13930,
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "bytes": 113,
+        "sha256": "34033e2a61e3371718abd0f6264d074b52eff466e217a63a9f5c3467ed299b22"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "cargo-deny",
+      "argv": [
+        "cargo",
+        "deny",
+        "--locked",
+        "check"
+      ],
+      "executable_path": "/Users/gepsygainza/.cargo/bin/rustup",
+      "executable_sha256": "aeb4105778ca1bd3c6b0e75768f581c656633cd51368fa61289b6a71696ac7e1",
+      "started_at": "2026-08-16T18:43:32.885Z",
+      "completed_at": "2026-08-16T18:43:34.284Z",
+      "duration_ms": 1398,
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "bytes": 48,
+        "sha256": "f1a0fca39d4280363937aabd77783990ea6480bd9ca257816de3b68fc8efa845"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "id": "cargo-audit",
+      "argv": [
+        "cargo",
+        "audit",
+        "--json"
+      ],
+      "executable_path": "/Users/gepsygainza/.cargo/bin/rustup",
+      "executable_sha256": "aeb4105778ca1bd3c6b0e75768f581c656633cd51368fa61289b6a71696ac7e1",
+      "started_at": "2026-08-16T18:43:34.306Z",
+      "completed_at": "2026-08-16T18:43:36.063Z",
+      "duration_ms": 1757,
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "stdout": {
+        "bytes": 375,
+        "sha256": "e6ce3729e418c4b68dec36b0a11a4d40fdd463d375f39c6b14332fea222ee0b6"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "summary": {
+    "required": 11,
+    "executed": 11,
+    "passed": 11,
+    "failed": 0
+  },
+  "observations": {
+    "source": {
+      "tree_digest": {
+        "algorithm": "sha256",
+        "profile": "joan-source-tree-v2",
+        "value": "a9e473838e7e1bfb42d423e860200542a2004d2f2e9c233fd34359fd7bf52ed4"
+      },
+      "file_count": 349,
+      "excludes": [
+        ".git",
+        "target",
+        ".joan/evidence",
+        "**/.DS_Store",
+        "**/._*"
+      ]
+    },
+    "inventory": {
+      "workspace_crates": 26,
+      "json_schemas": 79,
+      "rust_tests": 233
+    },
+    "jce1": {
+      "total": 27,
+      "suite_digest": {
+        "algorithm": "sha256",
+        "profile": "joan-hash-v1",
+        "domain": "joan.conformance-vector.v1",
+        "value": "49dd5a047dcf936ac445ad820a761c0a994a02ff08fcc458743ff5a81ca27975"
+      },
+      "normative_spec_path": "spec/canonical-profile-jce1.md",
+      "normative_spec_sha256": "5302a9c9870cf8e5607b1361971baf3cc1346d2b6ecdd0c76c5a175db02485cb",
+      "declared_spec_sha256": "5302a9c9870cf8e5607b1361971baf3cc1346d2b6ecdd0c76c5a175db02485cb",
+      "spec_binding": true
+    },
+    "simulation": {
+      "status": "current-source-test-bound",
+      "cases": 10000,
+      "seed": 144,
+      "test_path": "crates/joan-sim/tests/corpus.rs",
+      "test_file_sha256": "7a51a7fb62bf1f6691f1192bd87793a3d70e43db2debd5fd71d8edd319e63cd5"
+    },
+    "benchmark": {
+      "path": "benchmarks/results/2026-08-11-mac15-4-jce1-digest.json",
+      "file_sha256": "91ed8a63d7c067362ae562775ddb0d29a2a9dca830fec55aeb70e7f236bcebd7",
+      "status": "equivalent-output",
+      "faster_observed": "c-system-crypto",
+      "language_superiority_claim": false
+    },
+    "agent_scorecard": {
+      "path": "benchmarks/results/2026-08-12-mac15-4-agent-scorecard.json",
+      "file_sha256": "7433cc4d9457a74d0013964de6cdcd8bd5bdccd546f1de4d799dc624fb395a69",
+      "status": "baseline-only-not-qualified",
+      "workload_count": 2,
+      "joan_safety_cases_protected": 4,
+      "joan_safety_cases_total": 4,
+      "broad_language_superiority_claim": false,
+      "universal_language_superiority_claim": false
+    },
+    "native_backend": {
+      "path": "benchmarks/results/2026-08-13-mac15-4-native-backend.json",
+      "file_sha256": "0c748529f4de206085a229fa74825cb6c6e95ec8d69a081b30a604c1f7c6e211",
+      "status": "local-benchmark-not-qualified",
+      "mode": "recorded",
+      "measured_source_tree_sha256": "43ec6abe2b8396f18f3fe57b91aa34fcf6a4bd54234d6407c217c7f813d5fc61",
+      "workload_count": 5,
+      "samples_per_workload": 101,
+      "rss_samples_per_implementation": 11,
+      "iterations_per_sample": 1000000,
+      "oracle_verified_cases": 15,
+      "output_equivalent": true,
+      "independent_rerun": false,
+      "julia_measured": false,
+      "universal_language_superiority_claim": false
+    },
+    "payment_cost": {
+      "path": "vectors/payment-cost/report-v0.json",
+      "file_sha256": "37e816bf6fa0d3bcd785fe8bfa974d0327d84a03d5318d3162a16b8c8334c53a",
+      "status": "illustrative-local-only",
+      "selected_candidate_id": "multilateral-netting",
+      "universal_cheapest_claim": false
+    }
+  },
+  "supply_chain": {
+    "cargo_audit": {
+      "status": "passed",
+      "tool_version": "cargo-audit 0.22.2",
+      "advisory_database_commit": "69f93e1d081d8b6fbee010e48f0b5e0d13661415",
+      "dependency_count": 200,
+      "vulnerabilities_found": 0
+    },
+    "cargo_deny": {
+      "status": "passed",
+      "tool_version": "cargo-deny 0.20.2",
+      "checks": [
+        "advisories",
+        "bans",
+        "licenses",
+        "sources"
+      ]
+    }
+  }
+}

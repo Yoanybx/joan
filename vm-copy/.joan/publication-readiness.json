@@ -1,0 +1,43 @@
+{
+  "schema": "joan.publication-readiness.v0",
+  "status": "blocked",
+  "project": "JOAN Language and JOAN Network",
+  "original_creator": "Joan Alberto Barrios Cruz",
+  "corporate_owner": "LED ACTION LLC",
+  "official_repository": {
+    "configured": true,
+    "owner": "Yoanybx",
+    "name": "joan"
+  },
+  "legal": {
+    "assignment_instrument_recorded": false,
+    "asset_inventory_approved": true,
+    "license_decision_approved": true,
+    "license_profile": "apache-2.0-open-core",
+    "contributor_terms_approved": false,
+    "trademark_clearance_recorded": false
+  },
+  "security": {
+    "private_vulnerability_reporting_enabled": true,
+    "recovery_procedure_tested": false
+  },
+  "release": {
+    "public_release_approved": false,
+    "protected_environment": "release",
+    "environment_protection_configured": false,
+    "tag_rules_configured": true,
+    "codeowners_configured": true,
+    "signing_identity_bound": false,
+    "hosted_ci_passed": true,
+    "independent_rerun_verified": false
+  },
+  "authorization": {
+    "source": "protected-environment-variables",
+    "required_variables": [
+      "JOAN_RELEASE_APPROVAL_ID",
+      "JOAN_RELEASE_APPROVED_COMMIT",
+      "JOAN_RELEASE_APPROVED_TAG"
+    ]
+  },
+  "publication_effect": "not-executed"
+}

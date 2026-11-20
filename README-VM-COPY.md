@@ -1,0 +1,1 @@
+# Copia de trabajo de JOAN en la VM (foto 2026-11-19) — Copia del árbol de JOAN que vivía en la VM de Muse (~/workspace/joan-dev, 7,5 MB de fuente; 692 MB eran target/). El estado CANÓNICO de JOAN es el de la Mac del dueño, respaldado en la rama backup/m7-canonical-2026-11-19 (commit dfb6ed819b8dc17bb805f0ca909cd9de443327ba). Esta rama conserva la copia de la VM por completitud.

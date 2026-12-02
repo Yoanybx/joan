@@ -79,6 +79,8 @@ fn canonical_ast_identity_rejects_noncanonical_or_modified_bytes()
     let encoded = encode_canonical_ast(&CanonicalProgram {
         schema: CanonicalProgram::SCHEMA.to_owned(),
         module: "example".to_owned(),
+        enums: Vec::new(),
+        records: Vec::new(),
         functions: vec![CanonicalFunction {
             name: "main".to_owned(),
             parameters: Vec::new(),

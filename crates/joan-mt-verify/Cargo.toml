@@ -1,0 +1,25 @@
+[package]
+name = "joan-mt-verify"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+description = "Juez offline del lado JOAN para paquetes de la Torre/OMTIVO: MT-BRIDGE-PROOF-1, MT-ATTESTATION-PROOF-1 y entregas MT-WEBHOOK-DELIVERY-1. Reimplementación con paridad obligada contra mt-verify (TS); no importa código del productor."
+
+[dependencies]
+sha2.workspace = true
+sha3.workspace = true
+ml-dsa.workspace = true
+slh-dsa.workspace = true
+# Fijación transitiva (inventario Paso 0.2): slh-dsa 0.1.0 se escribió
+# contra signature 2.3.0-pre.4 (rand_core 0.6); la unificación por defecto
+# elige 2.3.0-pre.7 (rand_core 0.9), con la que slh-dsa no compila.
+signature = "=2.3.0-pre.4"
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

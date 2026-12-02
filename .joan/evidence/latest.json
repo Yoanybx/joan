@@ -2,14 +2,14 @@
   "schema": "joan.evidence-index.v2",
   "version": "0.1.0-alpha.1",
   "status": "local-verification-passed-with-receipts",
-  "generated_at": "2026-08-17T17:37:23.631Z",
+  "generated_at": "2026-08-16T18:51:56.323Z",
   "source": {
     "tree_digest": {
       "algorithm": "sha256",
       "profile": "joan-source-tree-v2",
-      "value": "72778755be423c7c41bea723235ffc3865fc0b0d6ec52b489f247a47ab97d689"
+      "value": "a9e473838e7e1bfb42d423e860200542a2004d2f2e9c233fd34359fd7bf52ed4"
     },
-    "file_count": 358,
+    "file_count": 349,
     "excludes": [
       ".git",
       "target",
@@ -20,8 +20,8 @@
   },
   "inventory": {
     "workspace_crates": 26,
-    "json_schemas": 81,
-    "rust_tests": 234
+    "json_schemas": 79,
+    "rust_tests": 233
   },
   "conformance": {
     "jce1": {
@@ -97,35 +97,35 @@
     "runs": [
       {
         "ordinal": 1,
-        "run_id": "9ab915fa-bb79-4a6b-92f9-81bf2c752ea1",
+        "run_id": "1146f5f6-5255-4b76-8b8f-204c61f40d54",
         "path": ".joan/evidence/runs/run-1.json",
-        "file_sha256": "40ee4237f271b93d9ecd450b93fb10cf92b5236535bb2c2060d5dec50ba60e3f",
+        "file_sha256": "640b5e4933e18db29cbb01706dfc679423ad6581e75166d34c1000f7a3cb397f",
         "status": "passed",
-        "started_at": "2026-08-17T17:30:26.712Z",
-        "completed_at": "2026-08-17T17:33:56.386Z",
-        "source_digest": "72778755be423c7c41bea723235ffc3865fc0b0d6ec52b489f247a47ab97d689",
+        "started_at": "2026-08-16T18:03:03.177Z",
+        "completed_at": "2026-08-16T18:19:47.559Z",
+        "source_digest": "a9e473838e7e1bfb42d423e860200542a2004d2f2e9c233fd34359fd7bf52ed4",
         "gate_count": 11
       },
       {
         "ordinal": 2,
-        "run_id": "8c6f5a32-fbcf-4fae-bec1-540788a73ba2",
+        "run_id": "9ffcb265-ae14-4d55-a11d-3666848fbfc5",
         "path": ".joan/evidence/runs/run-2.json",
-        "file_sha256": "5023153cb0168eeeec031e17e7842261300c135567a50134ca395d67ce2967ee",
+        "file_sha256": "0de665e1b6590d218681633b25576c85b40e77e84e0b8b717552c28541b61276",
         "status": "passed",
-        "started_at": "2026-08-17T17:33:58.164Z",
-        "completed_at": "2026-08-17T17:35:28.328Z",
-        "source_digest": "72778755be423c7c41bea723235ffc3865fc0b0d6ec52b489f247a47ab97d689",
+        "started_at": "2026-08-16T18:22:38.044Z",
+        "completed_at": "2026-08-16T18:32:54.904Z",
+        "source_digest": "a9e473838e7e1bfb42d423e860200542a2004d2f2e9c233fd34359fd7bf52ed4",
         "gate_count": 11
       },
       {
         "ordinal": 3,
-        "run_id": "f875aca4-ed88-4930-8f7e-53bccf853951",
+        "run_id": "3bf81b11-85e8-458f-8056-60a36fbbd92c",
         "path": ".joan/evidence/runs/run-3.json",
-        "file_sha256": "b78de4749484da3d597dddc3ab013f698c02c113d422deacf9455b99cd184f85",
+        "file_sha256": "eff8e2e4a006cfc01ae307b064cae83e45af03ac009753d6b7b55b51a88b7322",
         "status": "passed",
-        "started_at": "2026-08-17T17:35:29.943Z",
-        "completed_at": "2026-08-17T17:37:01.578Z",
-        "source_digest": "72778755be423c7c41bea723235ffc3865fc0b0d6ec52b489f247a47ab97d689",
+        "started_at": "2026-08-16T18:34:58.768Z",
+        "completed_at": "2026-08-16T18:45:31.586Z",
+        "source_digest": "a9e473838e7e1bfb42d423e860200542a2004d2f2e9c233fd34359fd7bf52ed4",
         "gate_count": 11
       }
     ],

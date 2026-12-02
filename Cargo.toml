@@ -24,6 +24,7 @@ members = [
   "crates/joan-mock-ledger",
   "crates/joan-sim",
   "crates/joan-node",
+  "crates/joan-mt-verify",
   "crates/joan-syntax",
   "crates/joan-trust",
   "crates/joan-tool-forge",
@@ -44,6 +45,9 @@ publish = false
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = "=1.0.151"
 sha2 = "=0.11.0"
+sha3 = "=0.10.9"
+ml-dsa = "=0.1.2"
+slh-dsa = "=0.1.0"
 thiserror = "=2.0.20"
 proptest = "=1.11.0"
 tempfile = "=3.27.0"

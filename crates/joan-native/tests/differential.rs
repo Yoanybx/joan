@@ -386,3 +386,201 @@ fn main() -> string effects [] { return echo("value"); }
     ));
     Ok(())
 }
+
+#[test]
+fn match_programs_are_not_silently_lowered() -> Result<(), Box<dyn std::error::Error>> {
+    let program = compile_source(
+        r"
+module native_match;
+enum Shape { Circle(i64), Origin }
+fn area(shape: Shape) -> i64 effects [] {
+  return match shape { Shape.Circle(radius) => radius * radius, Shape.Origin => 0 };
+}
+fn main() -> i64 effects [] { return area(Shape.Circle(3)); }
+",
+    )?;
+    assert!(matches!(
+        compile_bytecode(&program.bytecode),
+        Err(NativeError::Unsupported(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn record_programs_are_not_silently_lowered() -> Result<(), Box<dyn std::error::Error>> {
+    let program = compile_source(
+        r"
+module native_record;
+record Point { x: i64, y: i64 }
+fn main() -> i64 effects [] { let p: Point = Point { x: 3, y: 4 }; return p.x + p.y; }
+",
+    )?;
+    assert!(matches!(
+        compile_bytecode(&program.bytecode),
+        Err(NativeError::Unsupported(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn tuple_programs_are_not_silently_lowered() -> Result<(), Box<dyn std::error::Error>> {
+    let program = compile_source(
+        r"
+module native_tuple;
+fn main() -> i64 effects [] { let picked: (i64, bool) = (7, true); return picked.0; }
+",
+    )?;
+    assert!(matches!(
+        compile_bytecode(&program.bytecode),
+        Err(NativeError::Unsupported(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn array_programs_are_not_silently_lowered() -> Result<(), Box<dyn std::error::Error>> {
+    let program = compile_source(
+        r"
+module native_array;
+fn main() -> i64 effects [] { let values: [i64; 2] = [7, 8]; return values[0]; }
+",
+    )?;
+    assert!(matches!(
+        compile_bytecode(&program.bytecode),
+        Err(NativeError::Unsupported(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn slice_programs_are_not_silently_lowered() -> Result<(), Box<dyn std::error::Error>> {
+    let program = compile_source(
+        r"
+module native_slice;
+fn main() -> i64 effects [] { let view: slice[i64; 2] = slice([7, 8], 1); return view[0] + len(view); }
+",
+    )?;
+    assert!(matches!(
+        compile_bytecode(&program.bytecode),
+        Err(NativeError::Unsupported(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn bytes_programs_are_not_silently_lowered() -> Result<(), Box<dyn std::error::Error>> {
+    let program = compile_source(
+        r#"
+module native_bytes;
+fn main() -> i64 effects [] { let data: bytes = b"ab"; return data[0] + len(data); }
+"#,
+    )?;
+    assert!(matches!(
+        compile_bytecode(&program.bytecode),
+        Err(NativeError::Unsupported(_))
+    ));
+    // The conversions are outside the native subset too.
+    let conversion = compile_source(
+        r#"
+module native_bytes;
+fn main() -> string effects [] { return string(bytes("ab")); }
+"#,
+    )?;
+    assert!(matches!(
+        compile_bytecode(&conversion.bytecode),
+        Err(NativeError::Unsupported(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn map_programs_are_not_silently_lowered() -> Result<(), Box<dyn std::error::Error>> {
+    let program = compile_source(
+        r#"
+module native_map;
+fn main() -> i64 effects [] { let table: map[string; i64; 2] = { "a" => 1, "b" => 2 }; return table["a"]; }
+"#,
+    )?;
+    assert!(matches!(
+        compile_bytecode(&program.bytecode),
+        Err(NativeError::Unsupported(_))
+    ));
+    // Membership is outside the native subset too.
+    let membership = compile_source(
+        r#"
+module native_map;
+fn main() -> bool effects [] { return contains({ "a" => 1 }, "a"); }
+"#,
+    )?;
+    assert!(matches!(
+        compile_bytecode(&membership.bytecode),
+        Err(NativeError::Unsupported(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn set_programs_are_not_silently_lowered() -> Result<(), Box<dyn std::error::Error>> {
+    let program = compile_source(
+        r"
+module native_set;
+fn main() -> bool effects [] { let values: set[i64; 2] = { 1, 2 }; return contains(values, 1); }
+",
+    )?;
+    assert!(matches!(
+        compile_bytecode(&program.bytecode),
+        Err(NativeError::Unsupported(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn if_programs_are_not_silently_lowered() -> Result<(), Box<dyn std::error::Error>> {
+    let program = compile_source(
+        r"
+module native_if;
+fn main() -> i64 effects [] { return if 1 < 2 { 10 } else { 20 }; }
+",
+    )?;
+    assert!(matches!(
+        compile_bytecode(&program.bytecode),
+        Err(NativeError::Unsupported(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn while_programs_are_not_silently_lowered() -> Result<(), Box<dyn std::error::Error>> {
+    let program = compile_source(
+        r"
+module native_while;
+fn ping() -> unit effects [] { return; }
+fn main() -> i64 effects [] { while 1 > 2 fuel 2 { ping() }; return 5; }
+",
+    )?;
+    assert!(matches!(
+        compile_bytecode(&program.bytecode),
+        Err(NativeError::Unsupported(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn for_programs_are_not_silently_lowered() -> Result<(), Box<dyn std::error::Error>> {
+    let program = compile_source(
+        r"
+module native_for;
+fn ping() -> unit effects [] { return; }
+fn main() -> i64 effects [] {
+  let values: [i64; 2] = [1, 2];
+  for item in values { ping() };
+  return 5;
+}
+",
+    )?;
+    assert!(matches!(
+        compile_bytecode(&program.bytecode),
+        Err(NativeError::Unsupported(_))
+    ));
+    Ok(())
+}

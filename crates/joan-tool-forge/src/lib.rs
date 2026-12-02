@@ -711,7 +711,16 @@ fn value_kind(value: &Value) -> ValueKind {
     match value {
         Value::I64(_) => ValueKind::I64,
         Value::Bool(_) => ValueKind::Bool,
-        Value::String(_) | Value::Unit => ValueKind::Unsupported,
+        Value::String(_)
+        | Value::Unit
+        | Value::Variant { .. }
+        | Value::Record { .. }
+        | Value::Tuple(_)
+        | Value::Array(_)
+        | Value::Slice(_)
+        | Value::Bytes(_)
+        | Value::Map(_)
+        | Value::Set(_) => ValueKind::Unsupported,
     }
 }
 

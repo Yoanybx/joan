@@ -1,5 +1,20 @@
 //! Local JOAN node facade, repository inspection and adoption evaluation.
 
+// Cliente MT del lado JOAN (Motor 7): puerto del protocolo de la Torre.
+// Las conversiones numéricas del módulo operan sobre valores acotados
+// por la validación de cada capa (marcas de tiempo, longitudes, enteros
+// JSON seguros) y las firmas espejan la especificación §15.3; por eso el
+// módulo admite, acotado a su árbol, estos lints pedantes. El resto de
+// la puerta del workspace aplica sin excepciones.
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_sign_loss,
+    clippy::format_push_string,
+    clippy::too_many_arguments
+)]
+pub mod mt_client;
+
 use joan_canonical::{CanonicalError, Digest, digest_bytes, digest_serializable};
 use joan_guardian::{
     GuardianCandidate, GuardianOutcome, GuardianRole, GuardianVote, VoteDecision,

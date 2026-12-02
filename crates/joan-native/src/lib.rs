@@ -451,32 +451,92 @@ fn validate_subset(program: &BytecodeProgram) -> Result<(), NativeError> {
                 function.name
             )));
         }
-        for value_type in function
-            .parameter_types
-            .iter()
-            .chain(&function.local_types)
-            .chain(std::iter::once(&function.return_type))
-        {
-            if matches!(value_type, Type::String) {
+        reject_unsupported_types(function)?;
+        reject_unsupported_instructions(function)?;
+    }
+    Ok(())
+}
+
+/// The subset's type gate (J1 base, extended per slice): a function
+/// whose parameters, locals or return use string, bytes or map
+/// values is outside the native subset.
+fn reject_unsupported_types(function: &BytecodeFunction) -> Result<(), NativeError> {
+    for value_type in function
+        .parameter_types
+        .iter()
+        .chain(&function.local_types)
+        .chain(std::iter::once(&function.return_type))
+    {
+        if matches!(value_type, Type::String) {
+            return Err(NativeError::Unsupported(format!(
+                "function `{}` uses string values",
+                function.name
+            )));
+        }
+        if matches!(value_type, Type::Bytes) {
+            return Err(NativeError::Unsupported(format!(
+                "function `{}` uses bytes values",
+                function.name
+            )));
+        }
+        if matches!(value_type, Type::Map { .. }) {
+            return Err(NativeError::Unsupported(format!(
+                "function `{}` uses map values",
+                function.name
+            )));
+        }
+        if matches!(value_type, Type::Set { .. }) {
+            return Err(NativeError::Unsupported(format!(
+                "function `{}` uses set values",
+                function.name
+            )));
+        }
+    }
+    Ok(())
+}
+
+/// The subset's instruction gate (J1 base, extended per slice): any
+/// instruction the JIT does not lower is rejected by name of its
+/// function, never silently skipped.
+fn reject_unsupported_instructions(function: &BytecodeFunction) -> Result<(), NativeError> {
+    for instruction in &function.instructions {
+        match instruction {
+            Instruction::Push {
+                value: Value::String(_) | Value::Bytes(_),
+            }
+            | Instruction::EncodeBytes
+            | Instruction::DecodeText
+            | Instruction::Request { .. }
+            | Instruction::MakeVariant { .. }
+            | Instruction::TestVariant { .. }
+            | Instruction::JumpIfFalse { .. }
+            | Instruction::Jump { .. }
+            | Instruction::BindVariantField { .. }
+            | Instruction::PopSecond
+            | Instruction::Unreachable
+            | Instruction::MakeRecord { .. }
+            | Instruction::GetField { .. }
+            | Instruction::MakeTuple { .. }
+            | Instruction::GetIndex { .. }
+            | Instruction::MakeArray { .. }
+            | Instruction::GetElement
+            | Instruction::MakeSlice
+            | Instruction::SliceLength
+            | Instruction::MakeMap { .. }
+            | Instruction::MapContains
+            | Instruction::MakeSet { .. }
+            | Instruction::LoopBegin { .. }
+            | Instruction::LoopPass { .. }
+            | Instruction::JumpBack { .. }
+            | Instruction::LoopContinue { .. }
+            | Instruction::IterHasNext { .. }
+            | Instruction::IterElement { .. } => {
                 return Err(NativeError::Unsupported(format!(
-                    "function `{}` uses string values",
+                    "function `{}` contains an unsupported instruction",
                     function.name
                 )));
             }
-        }
-        for instruction in &function.instructions {
-            match instruction {
-                Instruction::Push {
-                    value: Value::String(_),
-                }
-                | Instruction::Request { .. } => {
-                    return Err(NativeError::Unsupported(format!(
-                        "function `{}` contains an unsupported instruction",
-                        function.name
-                    )));
-                }
-                _ => {}
-            }
+            _ => {}
         }
     }
     Ok(())
@@ -699,6 +759,76 @@ fn define_internal_function(
                 Instruction::Request { .. } => {
                     return Err(NativeError::Unsupported(format!(
                         "function `{}` contains a request",
+                        function.name
+                    )));
+                }
+                Instruction::MakeVariant { .. } => {
+                    return Err(NativeError::Unsupported(format!(
+                        "function `{}` contains a payload variant construction",
+                        function.name
+                    )));
+                }
+                Instruction::TestVariant { .. }
+                | Instruction::JumpIfFalse { .. }
+                | Instruction::Jump { .. }
+                | Instruction::BindVariantField { .. }
+                | Instruction::PopSecond
+                | Instruction::Unreachable => {
+                    return Err(NativeError::Unsupported(format!(
+                        "function `{}` contains a match instruction",
+                        function.name
+                    )));
+                }
+                Instruction::MakeRecord { .. } | Instruction::GetField { .. } => {
+                    return Err(NativeError::Unsupported(format!(
+                        "function `{}` contains a record instruction",
+                        function.name
+                    )));
+                }
+                Instruction::MakeTuple { .. } | Instruction::GetIndex { .. } => {
+                    return Err(NativeError::Unsupported(format!(
+                        "function `{}` contains a tuple instruction",
+                        function.name
+                    )));
+                }
+                Instruction::MakeArray { .. } | Instruction::GetElement => {
+                    return Err(NativeError::Unsupported(format!(
+                        "function `{}` contains an array instruction",
+                        function.name
+                    )));
+                }
+                Instruction::MakeSlice | Instruction::SliceLength => {
+                    return Err(NativeError::Unsupported(format!(
+                        "function `{}` contains a slice instruction",
+                        function.name
+                    )));
+                }
+                Instruction::EncodeBytes | Instruction::DecodeText => {
+                    return Err(NativeError::Unsupported(format!(
+                        "function `{}` contains a bytes conversion instruction",
+                        function.name
+                    )));
+                }
+                Instruction::MakeMap { .. } | Instruction::MapContains => {
+                    return Err(NativeError::Unsupported(format!(
+                        "function `{}` contains a map instruction",
+                        function.name
+                    )));
+                }
+                Instruction::MakeSet { .. } => {
+                    return Err(NativeError::Unsupported(format!(
+                        "function `{}` contains a set instruction",
+                        function.name
+                    )));
+                }
+                Instruction::LoopBegin { .. }
+                | Instruction::LoopPass { .. }
+                | Instruction::JumpBack { .. }
+                | Instruction::LoopContinue { .. }
+                | Instruction::IterHasNext { .. }
+                | Instruction::IterElement { .. } => {
+                    return Err(NativeError::Unsupported(format!(
+                        "function `{}` contains a loop instruction",
                         function.name
                     )));
                 }
@@ -933,6 +1063,41 @@ fn validate_normalized_arguments(expected: &[Type], arguments: &[i64]) -> Result
                     "string values are outside the native subset".to_owned(),
                 ));
             }
+            Type::Bytes => {
+                return Err(NativeError::Unsupported(
+                    "bytes values are outside the native subset".to_owned(),
+                ));
+            }
+            Type::Named(_) => {
+                return Err(NativeError::Unsupported(
+                    "enum values are outside the native subset".to_owned(),
+                ));
+            }
+            Type::Tuple(_) => {
+                return Err(NativeError::Unsupported(
+                    "tuple values are outside the native subset".to_owned(),
+                ));
+            }
+            Type::Array { .. } => {
+                return Err(NativeError::Unsupported(
+                    "array values are outside the native subset".to_owned(),
+                ));
+            }
+            Type::Slice { .. } => {
+                return Err(NativeError::Unsupported(
+                    "slice values are outside the native subset".to_owned(),
+                ));
+            }
+            Type::Map { .. } => {
+                return Err(NativeError::Unsupported(
+                    "map values are outside the native subset".to_owned(),
+                ));
+            }
+            Type::Set { .. } => {
+                return Err(NativeError::Unsupported(
+                    "set values are outside the native subset".to_owned(),
+                ));
+            }
         }
     }
     Ok(())
@@ -952,6 +1117,27 @@ fn validate_normalized_result(value: i64, value_type: &Type) -> Result<(), Nativ
         Type::String => Err(NativeError::Unsupported(
             "string values are outside the native subset".to_owned(),
         )),
+        Type::Bytes => Err(NativeError::Unsupported(
+            "bytes values are outside the native subset".to_owned(),
+        )),
+        Type::Named(_) => Err(NativeError::Unsupported(
+            "enum values are outside the native subset".to_owned(),
+        )),
+        Type::Tuple(_) => Err(NativeError::Unsupported(
+            "tuple values are outside the native subset".to_owned(),
+        )),
+        Type::Array { .. } => Err(NativeError::Unsupported(
+            "array values are outside the native subset".to_owned(),
+        )),
+        Type::Slice { .. } => Err(NativeError::Unsupported(
+            "slice values are outside the native subset".to_owned(),
+        )),
+        Type::Map { .. } => Err(NativeError::Unsupported(
+            "map values are outside the native subset".to_owned(),
+        )),
+        Type::Set { .. } => Err(NativeError::Unsupported(
+            "set values are outside the native subset".to_owned(),
+        )),
     }
 }
 
@@ -970,6 +1156,30 @@ fn normalize_value(value: &Value) -> Result<i64, NativeError> {
         Value::String(_) => Err(NativeError::Unsupported(
             "string values are outside the native subset".to_owned(),
         )),
+        Value::Variant { .. } => Err(NativeError::Unsupported(
+            "enum values are outside the native subset".to_owned(),
+        )),
+        Value::Record { .. } => Err(NativeError::Unsupported(
+            "record values are outside the native subset".to_owned(),
+        )),
+        Value::Tuple(_) => Err(NativeError::Unsupported(
+            "tuple values are outside the native subset".to_owned(),
+        )),
+        Value::Array(_) => Err(NativeError::Unsupported(
+            "array values are outside the native subset".to_owned(),
+        )),
+        Value::Slice(_) => Err(NativeError::Unsupported(
+            "slice values are outside the native subset".to_owned(),
+        )),
+        Value::Bytes(_) => Err(NativeError::Unsupported(
+            "bytes values are outside the native subset".to_owned(),
+        )),
+        Value::Map(_) => Err(NativeError::Unsupported(
+            "map values are outside the native subset".to_owned(),
+        )),
+        Value::Set(_) => Err(NativeError::Unsupported(
+            "set values are outside the native subset".to_owned(),
+        )),
     }
 }
 
@@ -986,6 +1196,27 @@ fn denormalize_value(value: i64, value_type: &Type) -> Result<Value, NativeError
         )),
         Type::String => Err(NativeError::Unsupported(
             "string values are outside the native subset".to_owned(),
+        )),
+        Type::Named(_) => Err(NativeError::Unsupported(
+            "enum values are outside the native subset".to_owned(),
+        )),
+        Type::Tuple(_) => Err(NativeError::Unsupported(
+            "tuple values are outside the native subset".to_owned(),
+        )),
+        Type::Array { .. } => Err(NativeError::Unsupported(
+            "array values are outside the native subset".to_owned(),
+        )),
+        Type::Slice { .. } => Err(NativeError::Unsupported(
+            "slice values are outside the native subset".to_owned(),
+        )),
+        Type::Bytes => Err(NativeError::Unsupported(
+            "bytes values are outside the native subset".to_owned(),
+        )),
+        Type::Map { .. } => Err(NativeError::Unsupported(
+            "map values are outside the native subset".to_owned(),
+        )),
+        Type::Set { .. } => Err(NativeError::Unsupported(
+            "set values are outside the native subset".to_owned(),
         )),
     }
 }

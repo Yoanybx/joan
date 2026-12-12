@@ -1191,10 +1191,6 @@ fn validate_expression(
         } => {
             validate_for(variable, collection, body, depth, count)?;
         }
-        // The loop exits (J1 slice L03-d) are bare forms with no
-        // payload to validate; where one may stand is the
-        // checker's placement walk, not this structural pass.
-        CanonicalExpression::Break | CanonicalExpression::Continue => {}
         CanonicalExpression::Record {
             record_name,
             fields,
@@ -1226,9 +1222,15 @@ fn validate_expression(
         CanonicalExpression::BytesEncode { text } => validate_expression(text, depth + 1, count)?,
         CanonicalExpression::TextDecode { bytes } => validate_expression(bytes, depth + 1, count)?,
         CanonicalExpression::MapLiteral { entries } => validate_map_entries(entries, depth, count)?,
+        // The loop exits (J1 slice L03-d) join the literals: bare
+        // forms with no payload to validate; where one may stand
+        // is the checker's placement walk, not this structural
+        // pass.
         CanonicalExpression::Boolean { .. }
         | CanonicalExpression::String { .. }
-        | CanonicalExpression::BytesLiteral { .. } => {}
+        | CanonicalExpression::BytesLiteral { .. }
+        | CanonicalExpression::Break
+        | CanonicalExpression::Continue => {}
     }
     Ok(())
 }
@@ -4165,8 +4167,10 @@ fn expression_type(
                 Type::Unit
             }
         }
-        CanonicalExpression::While { .. } | CanonicalExpression::For { .. } => Type::Unit,
-        CanonicalExpression::Break | CanonicalExpression::Continue => Type::Unit,
+        CanonicalExpression::While { .. }
+        | CanonicalExpression::For { .. }
+        | CanonicalExpression::Break
+        | CanonicalExpression::Continue => Type::Unit,
         CanonicalExpression::Record { record_name, .. } => Type::Named(record_name.clone()),
         CanonicalExpression::FieldAccess { base, field } => {
             let Type::Named(record_name) = expression_type(base, locals, tables)? else {
@@ -4286,10 +4290,14 @@ fn expression_information(
     tables: &EmitTables<'_>,
 ) -> InformationLabel {
     match expression {
+        // The literals and the loop exits (J1 slice L03-d) carry
+        // no data, so they are public.
         CanonicalExpression::Integer { .. }
         | CanonicalExpression::Boolean { .. }
         | CanonicalExpression::String { .. }
-        | CanonicalExpression::BytesLiteral { .. } => InformationLabel::Public,
+        | CanonicalExpression::BytesLiteral { .. }
+        | CanonicalExpression::Break
+        | CanonicalExpression::Continue => InformationLabel::Public,
         CanonicalExpression::Variable { name } => {
             local_labels.get(name).cloned().unwrap_or_default()
         }
@@ -4345,8 +4353,6 @@ fn expression_information(
                 &expression_information(body, &scoped, tables),
             )
         }
-        // The loop exits carry no data, so they are public.
-        CanonicalExpression::Break | CanonicalExpression::Continue => InformationLabel::Public,
         CanonicalExpression::Match { scrutinee, arms } => {
             match_information(scrutinee, arms, local_labels, tables)
         }
@@ -4909,13 +4915,12 @@ impl FunctionEmitter<'_> {
         self.instructions[false_jump] = Instruction::JumpIfFalse {
             target: self.instructions.len(),
         };
-        let else_falls = match else_branch {
-            Some(else_branch) => self.emit_expression(else_branch)?,
-            None => {
-                self.instructions
-                    .push(Instruction::Push { value: Value::Unit });
-                true
-            }
+        let else_falls = if let Some(else_branch) = else_branch {
+            self.emit_expression(else_branch)?
+        } else {
+            self.instructions
+                .push(Instruction::Push { value: Value::Unit });
+            true
         };
         if let Some(end_jump) = end_jump {
             let end = self.instructions.len();

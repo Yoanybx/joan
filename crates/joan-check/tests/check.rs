@@ -1792,7 +1792,7 @@ fn main() -> i64 effects [] {
 #[test]
 fn break_continue_program_is_accepted() -> Result<(), Box<dyn std::error::Error>> {
     let program = parse(
-        r#"
+        r"
 module exits;
 enum Gate { Open, Shut }
 fn ping() -> unit effects [] { return; }
@@ -1810,7 +1810,7 @@ fn main() -> i64 effects [] {
   while flag fuel 3 { for item in values { if item == 9 { continue } else { ping() } } };
   return 5;
 }
-"#,
+",
     )?;
     let receipt = check(&program)?;
     assert_eq!(

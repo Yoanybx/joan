@@ -4028,3 +4028,451 @@ fn main() -> i64 effects [] {
     assert!(verify_bytecode(&tampered).is_err());
     Ok(())
 }
+
+// ---------------------------------------------------------------------
+// J1 slice L03-d: `break` and `continue` — the second exit form
+// inside the loop span. End-to-end runs observed through the
+// per-element effect, the dead closing edge, the pre-L03-d
+// digest anchor, and the tampered-bytecode rejections of the
+// verifier's exact extension.
+// ---------------------------------------------------------------------
+
+#[test]
+fn break_stops_a_for_at_the_named_element() -> Result<(), Box<dyn std::error::Error>> {
+    // The per-element effect observes the stop: the named
+    // element and everything after it are never visited, and the
+    // program continues after the loop.
+    let receipt = execute_source(
+        r"
+module exits;
+fn note(value: i64) -> unit effects [trace] { request trace(value); return; }
+fn main() -> i64 effects [trace] {
+  let values: [i64; 4] = [7, 8, 9, 10];
+  for item in values { if item == 9 { break } else { note(item) } };
+  return 1;
+}
+",
+    )?;
+    assert_eq!(receipt.result, Value::I64(1));
+    let observed: Vec<Value> = receipt
+        .effect_requests
+        .iter()
+        .flat_map(|request| request.arguments.iter().cloned())
+        .collect();
+    assert_eq!(observed, vec![Value::I64(7), Value::I64(8)]);
+    Ok(())
+}
+
+#[test]
+fn continue_skips_exactly_one_for_element() -> Result<(), Box<dyn std::error::Error>> {
+    // Exactly the named element loses its per-element effect;
+    // every other element is visited, in order.
+    let receipt = execute_source(
+        r"
+module exits;
+fn note(value: i64) -> unit effects [trace] { request trace(value); return; }
+fn main() -> i64 effects [trace] {
+  let values: [i64; 4] = [7, 8, 9, 10];
+  for item in values { if item == 8 { continue } else { note(item) } };
+  return 1;
+}
+",
+    )?;
+    assert_eq!(receipt.result, Value::I64(1));
+    let observed: Vec<Value> = receipt
+        .effect_requests
+        .iter()
+        .flat_map(|request| request.arguments.iter().cloned())
+        .collect();
+    assert_eq!(observed, vec![Value::I64(7), Value::I64(9), Value::I64(10)]);
+    Ok(())
+}
+
+#[test]
+fn break_and_continue_in_while_loops() -> Result<(), Box<dyn std::error::Error>> {
+    // A break leaves a while whose condition never changes:
+    // without it the same loop could only end by exhausting its
+    // fuel (shown below), so completion is the break's
+    // observable effect — in the body root and in an if branch.
+    let receipt = execute_source(
+        r"
+module wexits;
+fn ping() -> unit effects [] { return; }
+fn main() -> i64 effects [] {
+  while 1 < 2 fuel 3 { break };
+  while 1 < 2 fuel 3 { if 1 < 2 { break } else { ping() } };
+  return 5;
+}
+",
+    )?;
+    assert_eq!(receipt.result, Value::I64(5));
+
+    // A continue still consumes its next pass: a loop that
+    // continues on every pass exhausts its declared fuel exactly
+    // as a fall-through loop does, fail-closed — the continue
+    // skips the body, never the consumption.
+    let Err(error) = execute_source(
+        r"
+module wexits;
+fn ping() -> unit effects [] { return; }
+fn main() -> i64 effects [] {
+  while 1 < 2 fuel 3 { if 1 < 2 { continue } else { ping() } };
+  return 5;
+}
+",
+    ) else {
+        return Err("always-continue loop executed to completion".into());
+    };
+    assert!(error.to_string().contains("loop fuel exhausted"));
+    let Err(error) = execute_source(
+        r"
+module wexits;
+fn main() -> i64 effects [] {
+  while 1 < 2 fuel 3 { continue };
+  return 5;
+}
+",
+    ) else {
+        return Err("body-root continue loop executed to completion".into());
+    };
+    assert!(error.to_string().contains("loop fuel exhausted"));
+    Ok(())
+}
+
+#[test]
+fn inner_loop_exits_leave_the_outer_loop_running() -> Result<(), Box<dyn std::error::Error>> {
+    // Exits bind the innermost loop only: the inner break ends
+    // each row's walk at the named cell, the inner continue
+    // skips exactly that cell, and the outer loop visits every
+    // row either way.
+    let receipt = execute_source(
+        r"
+module nests;
+fn note(value: i64) -> unit effects [trace] { request trace(value); return; }
+fn main() -> i64 effects [trace] {
+  let grid: [[i64; 2]; 2] = [[1, 2], [3, 4]];
+  for row in grid { for cell in row { if cell == 2 { break } else { note(cell) } } };
+  for row in grid { for cell in row { if cell == 2 { continue } else { note(cell) } } };
+  return 2;
+}
+",
+    )?;
+    assert_eq!(receipt.result, Value::I64(2));
+    let observed: Vec<Value> = receipt
+        .effect_requests
+        .iter()
+        .flat_map(|request| request.arguments.iter().cloned())
+        .collect();
+    assert_eq!(
+        observed,
+        vec![
+            Value::I64(1),
+            Value::I64(3),
+            Value::I64(4),
+            Value::I64(1),
+            Value::I64(3),
+            Value::I64(4),
+        ]
+    );
+    Ok(())
+}
+
+#[test]
+fn match_arm_exits_unwind_the_scrutinee() -> Result<(), Box<dyn std::error::Error>> {
+    // The exit sits in a match arm, so the scrutinee is on the
+    // operand stack when the exit fires: the emitter's counted
+    // discard is what lets the edge restore the loop head state,
+    // and verification plus the observed effects prove it.
+    let breaking = execute_source(
+        r"
+module arms;
+enum Gate { Open, Shut }
+fn note(value: i64) -> unit effects [trace] { request trace(value); return; }
+fn classify(value: i64) -> Gate effects [] {
+  return if value == 8 { Gate.Open } else { Gate.Shut };
+}
+fn main() -> i64 effects [trace] {
+  let values: [i64; 4] = [7, 8, 9, 10];
+  for item in values {
+    match classify(item) { Gate.Open => break, Gate.Shut => note(item) }
+  };
+  return 3;
+}
+",
+    )?;
+    assert_eq!(breaking.result, Value::I64(3));
+    let observed: Vec<Value> = breaking
+        .effect_requests
+        .iter()
+        .flat_map(|request| request.arguments.iter().cloned())
+        .collect();
+    assert_eq!(observed, vec![Value::I64(7)]);
+
+    let skipping = execute_source(
+        r"
+module arms;
+enum Gate { Open, Shut }
+fn note(value: i64) -> unit effects [trace] { request trace(value); return; }
+fn classify(value: i64) -> Gate effects [] {
+  return if value == 8 { Gate.Open } else { Gate.Shut };
+}
+fn main() -> i64 effects [trace] {
+  let values: [i64; 4] = [7, 8, 9, 10];
+  for item in values {
+    match classify(item) { Gate.Open => continue, Gate.Shut => note(item) }
+  };
+  return 3;
+}
+",
+    )?;
+    assert_eq!(skipping.result, Value::I64(3));
+    let observed: Vec<Value> = skipping
+        .effect_requests
+        .iter()
+        .flat_map(|request| request.arguments.iter().cloned())
+        .collect();
+    assert_eq!(observed, vec![Value::I64(7), Value::I64(9), Value::I64(10)]);
+    Ok(())
+}
+
+#[test]
+fn a_body_that_exits_on_every_path_verifies_and_executes() -> Result<(), Box<dyn std::error::Error>>
+{
+    // The closing jump back of these loops is provably dead: no
+    // execution falls through to it. The verifier discharges it
+    // vacuously (L03-d) instead of rejecting the shape, and
+    // execution never takes the edge.
+    let source = r"
+module exits;
+fn ping() -> unit effects [] { return; }
+fn main() -> i64 effects [] {
+  while 1 < 2 fuel 2 { break };
+  while 1 < 2 fuel 2 { if 1 < 2 { break } else { break } };
+  return 7;
+}
+";
+    let artifact = compile_source(source)?;
+    assert_eq!(artifact.verification, verify_bytecode(&artifact.bytecode)?);
+    let receipt = execute_source(source)?;
+    assert_eq!(receipt.result, Value::I64(7));
+    Ok(())
+}
+
+#[test]
+fn pre_l03d_hello_digest_is_unchanged() -> Result<(), Box<dyn std::error::Error>> {
+    // Regression anchor from the L01-a execution note, carried
+    // through every later slice: the pre-L01 hello program's
+    // bytecode digest is bit-identical after L03-d.
+    let artifact = compile_source(include_str!("../../../examples/hello.joan"))?;
+    assert_eq!(
+        artifact.verification.bytecode_digest.value,
+        "4e7f0fa67cedf46674e3a7e25669da4dae890cd131472f316f2b7016e34c0e40"
+    );
+    Ok(())
+}
+
+#[test]
+fn tampered_loop_continue_bytecode_fails_verification() -> Result<(), Box<dyn std::error::Error>> {
+    // A for loop whose body continues past one element: the
+    // compiled shape carries exactly one loop continue naming
+    // the iteration head, pinned inside its body region.
+    let compiled = compile_source(
+        r"
+module exits;
+fn note(value: i64) -> unit effects [trace] { request trace(value); return; }
+fn main() -> i64 effects [trace] {
+  let values: [i64; 4] = [7, 8, 9, 10];
+  for item in values { if item == 8 { continue } else { note(item) } };
+  return 0;
+}
+",
+    )?
+    .bytecode;
+    let main_index = compiled
+        .functions
+        .iter()
+        .position(|function| function.name == "main")
+        .ok_or("compiled artifact has no main")?;
+    let head = compiled.functions[main_index]
+        .instructions
+        .iter()
+        .position(|instruction| matches!(instruction, Instruction::LoopBegin { .. }))
+        .ok_or("compiled main has no loop head")?;
+    let back = compiled.functions[main_index]
+        .instructions
+        .iter()
+        .position(
+            |instruction| matches!(instruction, Instruction::JumpBack { head: named } if *named == head),
+        )
+        .ok_or("compiled main has no jump back")?;
+    let cont = compiled.functions[main_index]
+        .instructions
+        .iter()
+        .position(
+            |instruction| matches!(instruction, Instruction::LoopContinue { head: named } if *named == head),
+        )
+        .ok_or("compiled main has no loop continue")?;
+
+    // A loop continue outside its span: swapped with the first
+    // instruction after the closing edge, it no longer lies
+    // strictly inside its head's body region.
+    let mut outside = compiled.clone();
+    outside.functions[main_index]
+        .instructions
+        .swap(cont, back + 1);
+    let Err(error) = verify_bytecode(&outside) else {
+        return Err("loop continue outside its span verified".into());
+    };
+    assert!(error.to_string().contains("outside the body"));
+
+    // A loop continue naming an index that holds no loop begin.
+    let mut non_head = compiled.clone();
+    non_head.functions[main_index].instructions[cont] =
+        Instruction::LoopContinue { head: head + 1 };
+    let Err(error) = verify_bytecode(&non_head) else {
+        return Err("loop continue naming a non-head verified".into());
+    };
+    assert!(error.to_string().contains("does not name a loop head"));
+
+    Ok(())
+}
+
+#[test]
+fn tampered_loop_continue_in_condition_or_naming_outer_head_fails()
+-> Result<(), Box<dyn std::error::Error>> {
+    // A loop continue inside a condition region: a while's
+    // condition is not its body, so a continue placed there lies
+    // outside the body of the head it names.
+    let while_compiled = compile_source(
+        r"
+module wexits;
+fn ping() -> unit effects [] { return; }
+fn cycle(flag: bool) -> i64 effects [] {
+  while flag fuel 3 { if flag { continue } else { ping() } };
+  return 1;
+}
+fn main() -> i64 effects [] { return cycle(true); }
+",
+    )?
+    .bytecode;
+    let cycle_index = while_compiled
+        .functions
+        .iter()
+        .position(|function| function.name == "cycle")
+        .ok_or("compiled artifact has no cycle")?;
+    let while_head = while_compiled.functions[cycle_index]
+        .instructions
+        .iter()
+        .position(|instruction| matches!(instruction, Instruction::LoopBegin { .. }))
+        .ok_or("compiled cycle has no loop head")?;
+    let mut in_condition = while_compiled.clone();
+    in_condition.functions[cycle_index].instructions[while_head + 1] =
+        Instruction::LoopContinue { head: while_head };
+    let Err(error) = verify_bytecode(&in_condition) else {
+        return Err("loop continue inside a condition region verified".into());
+    };
+    assert!(error.to_string().contains("outside the body"));
+
+    // A loop continue naming an outer head from inside an inner
+    // loop's body: exits bind the innermost loop only.
+    let nested = compile_source(
+        r"
+module nests;
+fn ping() -> unit effects [] { return; }
+fn main() -> i64 effects [] {
+  let grid: [[i64; 2]; 2] = [[1, 2], [3, 4]];
+  for row in grid { for cell in row { if cell == 2 { continue } else { ping() } } };
+  return 0;
+}
+",
+    )?
+    .bytecode;
+    let nested_main = nested
+        .functions
+        .iter()
+        .position(|function| function.name == "main")
+        .ok_or("compiled artifact has no main")?;
+    let heads: Vec<usize> = nested.functions[nested_main]
+        .instructions
+        .iter()
+        .enumerate()
+        .filter_map(|(index, instruction)| match instruction {
+            Instruction::LoopBegin { .. } => Some(index),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(heads.len(), 2);
+    let inner_cont = nested.functions[nested_main]
+        .instructions
+        .iter()
+        .position(
+            |instruction| matches!(instruction, Instruction::LoopContinue { head: named } if *named == heads[1]),
+        )
+        .ok_or("compiled main has no inner loop continue")?;
+    let mut outer_named = nested.clone();
+    outer_named.functions[nested_main].instructions[inner_cont] =
+        Instruction::LoopContinue { head: heads[0] };
+    let Err(error) = verify_bytecode(&outer_named) else {
+        return Err("loop continue naming an outer head verified".into());
+    };
+    assert!(error.to_string().contains("from inside the loop"));
+
+    Ok(())
+}
+
+#[test]
+fn tampered_loop_continue_without_restoration_fails_verification()
+-> Result<(), Box<dyn std::error::Error>> {
+    // A restoration violation at the continue: in a match arm
+    // the emitter discards the scrutinee with one pop before the
+    // loop continue; swapping the two leaves the scrutinee on
+    // the stack at the edge, which no longer restores the state
+    // of its loop head.
+    let armed = compile_source(
+        r"
+module arms;
+enum Gate { Open, Shut }
+fn note(value: i64) -> unit effects [trace] { request trace(value); return; }
+fn classify(value: i64) -> Gate effects [] {
+  return if value == 8 { Gate.Open } else { Gate.Shut };
+}
+fn main() -> i64 effects [trace] {
+  let values: [i64; 3] = [7, 8, 9];
+  for item in values {
+    match classify(item) { Gate.Open => continue, Gate.Shut => note(item) }
+  };
+  return 0;
+}
+",
+    )?
+    .bytecode;
+    let armed_main = armed
+        .functions
+        .iter()
+        .position(|function| function.name == "main")
+        .ok_or("compiled artifact has no main")?;
+    let armed_cont = armed.functions[armed_main]
+        .instructions
+        .iter()
+        .position(|instruction| matches!(instruction, Instruction::LoopContinue { .. }))
+        .ok_or("compiled main has no loop continue")?;
+    if !matches!(
+        armed.functions[armed_main].instructions[armed_cont - 1],
+        Instruction::Pop
+    ) {
+        return Err("match arm continue is not preceded by its unwinding pop".into());
+    }
+    let mut unrestored = armed.clone();
+    unrestored.functions[armed_main]
+        .instructions
+        .swap(armed_cont - 1, armed_cont);
+    let Err(error) = verify_bytecode(&unrestored) else {
+        return Err("loop continue with an unrestored head state verified".into());
+    };
+    assert!(
+        error
+            .to_string()
+            .contains("does not restore the state of its loop head")
+    );
+    Ok(())
+}

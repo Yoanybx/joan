@@ -1640,7 +1640,7 @@ fn main() -> i64 effects [] { let xs: [i64; 2] = [1, 2]; for x in xs { ping(); }
 
 #[test]
 fn break_continue_are_recorded_and_formatted() -> Result<(), Box<dyn std::error::Error>> {
-    let source = r#"
+    let source = r"
 module exits;
 fn ping() -> unit effects [] { return; }
 fn drain(flag: bool) -> i64 effects [] {
@@ -1652,7 +1652,7 @@ fn main() -> i64 effects [] {
   for item in values { if item == 8 { continue } else { ping() } };
   return drain(true);
 }
-"#;
+";
     let program = parse(source)?;
     let drain = program
         .functions
@@ -1701,7 +1701,9 @@ fn main() -> i64 effects [] {
     ));
     let formatted = format_source(source)?;
     assert!(formatted.contains("while flag fuel 3 { if flag { break } else { ping() } };"));
-    assert!(formatted.contains("for item in values { if item == 8 { continue } else { ping() } };"));
+    assert!(
+        formatted.contains("for item in values { if item == 8 { continue } else { ping() } };")
+    );
     assert_eq!(format_source(&formatted)?, formatted);
     Ok(())
 }
@@ -1721,7 +1723,7 @@ fn main() -> i64 effects [] { let break: i64 = break(41); return break; }
     assert!(formatted.contains("return break;"));
     assert_eq!(format_source(&formatted)?, formatted);
 
-    let constructions = r#"
+    let constructions = r"
 module legacy_forms;
 enum break { Open, Shut }
 record continue { x: i64 }
@@ -1731,7 +1733,7 @@ fn main() -> i64 effects [] {
   let values: [i64; 2] = [10, 20];
   return point.x + values[1];
 }
-"#;
+";
     let program = parse(constructions)?;
     let main = program
         .functions
@@ -1759,7 +1761,7 @@ fn main() -> i64 effects [] {
 
     // A local named `break` shadows the keyword outright, even
     // inside a loop body: the word reads as the variable there.
-    let shadowed = r#"
+    let shadowed = r"
 module shadowed;
 fn ping() -> unit effects [] { return; }
 fn main() -> i64 effects [] {
@@ -1768,7 +1770,7 @@ fn main() -> i64 effects [] {
   for item in values { if break == 3 { ping() } };
   return break;
 }
-"#;
+";
     let program = parse(shadowed)?;
     let main = program
         .functions

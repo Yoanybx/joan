@@ -1711,15 +1711,15 @@ impl Parser {
     /// primaries with nothing to malform, so this slice assigns
     /// no parse diagnostics: every defect is a placement defect
     /// and placement is the checker's (J2128–J2131).
-    fn exit_expression(&mut self) -> Result<Option<Expression>, Diagnostic> {
+    fn exit_expression(&mut self) -> Option<Expression> {
         let TokenKind::Identifier(name) = &self.current().kind else {
-            return Ok(None);
+            return None;
         };
         if name != "break" && name != "continue" {
-            return Ok(None);
+            return None;
         }
         if self.in_scope(name) {
-            return Ok(None);
+            return None;
         }
         if matches!(
             self.tokens.get(self.cursor + 1).map(|token| &token.kind),
@@ -1730,17 +1730,21 @@ impl Parser {
                     | TokenKind::LeftBracket
             )
         ) {
-            return Ok(None);
+            return None;
         }
         let is_break = name == "break";
         let token = self.advance();
-        Ok(Some(if is_break {
+        Some(if is_break {
             Expression::Break { span: token.span }
         } else {
             Expression::Continue { span: token.span }
-        }))
+        })
     }
 
+    #[allow(
+        clippy::too_many_lines,
+        reason = "the primary dispatcher reads as one flat sequence of contextual forms"
+    )]
     fn primary_atom(&mut self) -> Result<Expression, Diagnostic> {
         if let Some(conditional) = self.if_expression()? {
             return Ok(conditional);
@@ -1751,7 +1755,7 @@ impl Parser {
         if let Some(iteration) = self.for_expression()? {
             return Ok(iteration);
         }
-        if let Some(exit) = self.exit_expression()? {
+        if let Some(exit) = self.exit_expression() {
             return Ok(exit);
         }
         // `match` is a contextual keyword in primary position (J1 slice

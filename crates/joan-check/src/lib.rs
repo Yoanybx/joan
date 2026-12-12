@@ -2900,6 +2900,10 @@ fn statement_exit_placement(statement: &Statement, diagnostics: &mut Vec<Diagnos
 /// construct clears `exit` for its children: an exit form buried
 /// in an operand, an argument or a scrutinee is not in an exit
 /// position, however close to the body root it stands.
+#[allow(
+    clippy::too_many_lines,
+    reason = "the exit-position walk reads as one flat match over every expression form"
+)]
 fn expression_exit_placement(
     expression: &Expression,
     in_loop: bool,

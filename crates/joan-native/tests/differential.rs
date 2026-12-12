@@ -584,3 +584,41 @@ fn main() -> i64 effects [] {
     ));
     Ok(())
 }
+
+#[test]
+fn break_continue_programs_are_not_silently_lowered() -> Result<(), Box<dyn std::error::Error>> {
+    // The L03-d exit forms stay outside the native subset: a
+    // `continue` compiles to the new `loop-continue` instruction,
+    // which joan-native lists as unsupported in both of its
+    // gates, so a program using either exit form is rejected
+    // fail-closed rather than silently lowered without its
+    // exits.
+    let program = compile_source(
+        r"
+module native_exits;
+fn ping() -> unit effects [] { return; }
+fn main() -> i64 effects [] {
+  let values: [i64; 3] = [1, 2, 3];
+  for item in values { if item == 2 { continue } else { ping() } };
+  while 1 > 2 fuel 2 { break };
+  return 5;
+}
+",
+    )?;
+    assert!(
+        program
+            .bytecode
+            .functions
+            .iter()
+            .flat_map(|function| &function.instructions)
+            .any(|instruction| matches!(instruction, Instruction::LoopContinue { .. })),
+        "compiled exit program carries no loop-continue"
+    );
+    let error = expect_failure(
+        compile_bytecode(&program.bytecode),
+        "native compilation must reject loop exits fail-closed",
+    )?;
+    assert!(matches!(error, NativeError::Unsupported(_)));
+    assert!(error.to_string().contains("unsupported instruction"));
+    Ok(())
+}
